@@ -14,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import java.io.*;
 import org.junit.Test;
+import org.junit.After;
 import org.junit.runner.RunWith;
 
 /** Uses one accessibility connection for the whole flow, not repeated uiautomator processes. */
@@ -22,6 +23,22 @@ public final class OriginalUiTest {
   private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
   private final UiAutomation automation = instrumentation.getUiAutomation();
   private final Context context = instrumentation.getTargetContext();
+
+  @After public void captureFinalDisplay() throws Exception {
+    File folder = new File(context.getExternalFilesDir(null), "original-ui-proof");
+    folder.mkdirs();
+    AccessibilityNodeInfo current = automation.getRootInActiveWindow();
+    if (current != null) try (Writer out = new FileWriter(new File(folder, "final-tree.txt"))) {
+      out.write(allText(current));
+    }
+    Bitmap image = automation.takeScreenshot();
+    if (image != null) {
+      try (OutputStream out = new FileOutputStream(new File(folder, "final-display.png"))) {
+        image.compress(Bitmap.CompressFormat.PNG, 100, out);
+      }
+      image.recycle();
+    }
+  }
 
   private void idle() throws Exception {
     instrumentation.waitForIdleSync();
@@ -49,6 +66,7 @@ public final class OriginalUiTest {
   }
 
   private AccessibilityNodeInfo search(AccessibilityNodeInfo node, String label) {
+    node.refresh();
     if (label.contentEquals(node.getText() == null ? "" : node.getText())
         || label.contentEquals(node.getContentDescription() == null ? "" : node.getContentDescription())) return node;
     for (int i = 0; i < node.getChildCount(); i++) {
@@ -75,6 +93,19 @@ public final class OriginalUiTest {
     };
     automation.setOnAccessibilityEventListener(event -> inspect.run());
     try { inspect.run(); assertTrue(answer.get(30, java.util.concurrent.TimeUnit.SECONDS)); }
+    catch (Exception failure) {
+      File folder = new File(context.getExternalFilesDir(null), "original-ui-proof");
+      folder.mkdirs();
+      try (Writer proof = new FileWriter(new File(folder, "failed-terminal.txt"))) {
+        proof.write(allText(automation.getRootInActiveWindow()));
+      }
+      Bitmap image = automation.takeScreenshot();
+      try (OutputStream out = new FileOutputStream(new File(folder, "failed-terminal.png"))) {
+        image.compress(Bitmap.CompressFormat.PNG, 100, out);
+      }
+      image.recycle();
+      throw failure;
+    }
     finally { automation.setOnAccessibilityEventListener(null); }
   }
 
@@ -117,6 +148,7 @@ public final class OriginalUiTest {
   }
 
   private String allText(AccessibilityNodeInfo node) {
+    node.refresh();
     StringBuilder text = new StringBuilder();
     if (node.getText() != null) text.append(node.getText()).append('\n');
     for (int i = 0; i < node.getChildCount(); i++) {
@@ -137,6 +169,7 @@ public final class OriginalUiTest {
     snapshot("open-terminal", "Android shell · console sem PTY");
     // Starting an idle shell need not produce a UI event, so do not demand one here.
     AccessibilityNodeInfo start = require("Iniciar");
+    while (!start.isClickable() && start.getParent() != null) start = start.getParent();
     assertTrue(start.performAction(AccessibilityNodeInfo.ACTION_CLICK));
     require("$ comando ou entrada do programa");
     AccessibilityNodeInfo input = editable(root());
@@ -152,8 +185,14 @@ public final class OriginalUiTest {
     snapshot("configuration", "Chave somente neste dispositivo");
     tap("Chat");
     require("Assistente");
+    tap("Nova conversa");
+    require("Limpar a conversa? Arquivos permanecem.");
+    tap("Voltar");
     tap("Arquivos");
     require("Salvar arquivo");
+    tap("Salvar arquivo");
+    require("Gravar README.md?");
+    tap("Voltar");
     tap("Plano");
     require("Plano do agente");
     tap("Terminal");

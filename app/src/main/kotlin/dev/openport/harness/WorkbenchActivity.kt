@@ -35,6 +35,11 @@ import java.util.zip.ZipOutputStream
 
 /** The only authored Android screen. The original launcher/chat/config remain compiled host code. */
 class WorkbenchActivity : ComponentActivity() {
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(HarnessResourceContext(base))
+    }
+    override fun getTheme(): android.content.res.Resources.Theme = baseContext.theme
+    override fun getAssets(): android.content.res.AssetManager = applicationContext.assets
     private lateinit var workspace: Workspace
     private lateinit var runtime: LocalRuntime
     private val preferences by lazy { getSharedPreferences("harness-connection", MODE_PRIVATE) }

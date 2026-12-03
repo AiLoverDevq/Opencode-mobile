@@ -1,0 +1,18 @@
+Validation: JDK17 / SDK35; software emulator API28 x86_64 Pixel2 1080x1920 density420
+Gradle testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest :harness-engine:test: PASS
+dev.openport.harness.AdapterTest: 6 tests, 0 failures/errors
+dev.openport.harness.PreservedAdapterTest: 10 tests, 0 failures/errors
+dev.openport.harness.engine.ContractTest: 6 tests, 0 failures/errors
+dev.openport.harness.engine.FuzzValidationTest: 1 tests, 0 failures/errors
+dev.openport.harness.engine.PolicyTest: 10 tests, 0 failures/errors
+dev.openport.harness.engine.SpillAndShellTest: 4 tests, 0 failures/errors
+dev.openport.harness.engine.WorkspaceToolsTest: 8 tests, 0 failures/errors
+TOTAL: 45 JVM tests
+Python build/relocation guards: 7 passed
+lintDebug: PASS
+apktool rebuild / zipalign / apksigner v2+v3: PASS
+Original code: 2807 smali; only MainActivity + drawer hook changed
+Original binary resource/asset/native entries: 28 preserved byte-for-byte
+Additive DEX: >=038; zero duplicate class descriptors
+Real emulator instrumentation: OK (1 test); stdout + navigation + editable field + cancel dialogs
+Physical device / paid provider / installed Termux / PRoot execution: NOT TESTED

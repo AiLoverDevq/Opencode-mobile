@@ -1,0 +1,29 @@
+{
+  "original-chat": {
+    "crop": [
+      0,
+      64,
+      1080,
+      1794
+    ],
+    "different_pixels": 0
+  },
+  "original-config": {
+    "crop": [
+      0,
+      64,
+      1080,
+      1794
+    ],
+    "different_pixels": 0
+  },
+  "back": {
+    "crop": [
+      0,
+      64,
+      1080,
+      1794
+    ],
+    "different_pixels": 0
+  }
+}

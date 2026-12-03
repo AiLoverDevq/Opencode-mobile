@@ -1,0 +1,12 @@
+02 / WORKSPACE
+Arquivos do projeto
+Cópia local
+Importe uma pasta. Alterações não são enviadas de volta à origem automaticamente.
+Importar pasta
+
+Filtrar arquivos
+1
+▤
+README.md
+›
+Projetos

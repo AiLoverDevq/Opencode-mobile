@@ -1,0 +1,2 @@
+PASS: original chat/config/Linux/files; Compose terminal entry/real shell stdout/config/chat/editor/plan; Back returns to original UI
+Android SDK=28 ABI=x86_64
