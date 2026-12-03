@@ -23,6 +23,8 @@ kotlin {
 
 dependencies {
     testImplementation 'junit:junit:4.13.2'
+    // SQLite real na JVM para testar o EventStore (no Android o app usa android.database.sqlite).
+    testImplementation 'org.xerial:sqlite-jdbc:3.47.1.0'
 }
 
 tasks.withType(Test).configureEach {

@@ -15,6 +15,8 @@ public class HarnessToolHost(
     shell: ShellRunner? = null,
     fetcher: WebFetcher? = null,
     delegate: TaskDelegate? = null,
+    /** Relógio para `durationMs` (injetável para roteiros determinísticos). */
+    private val ticker: () -> Long = System::nanoTime,
 ) {
     private val stateDir: File = config.stateDir.absoluteFile.also { it.mkdirs() }
     private val capabilities: Set<EffectClass> = config.capabilities
@@ -31,6 +33,16 @@ public class HarnessToolHost(
         BuiltinTools(this, workspace, spill, stateDir, config.shellTimeoutMs, shell, fetcher, delegate).registerAll(registry)
     }
 
+    /** Chamado a cada decisão do usuário (o RunKernel registra no SQLite). */
+    public var approvalListener: ((ApprovalRequest, ApprovalDecision) -> Unit)?
+        get() = policy.decisionListener
+        set(value) { policy.decisionListener = value }
+
+    public fun spec(name: String): ToolSpec? = registry[name]
+
+    /** Hash atual de um arquivo do workspace (ou "absent"); usado ao reconciliar efeitos sem recibo. */
+    public fun currentHash(path: String): String = workspace.hash(path)
+
     public var mode: PermissionMode
         get() = policy.mode
         set(value) { policy.mode = value }
@@ -44,14 +56,14 @@ public class HarnessToolHost(
     }
 
     public fun execute(call: ToolCall, cancel: CancellationSignal = CancellationSignal()): ToolResult {
-        val started = System.nanoTime()
+        val started = ticker()
         fun done(
             status: ToolStatus, output: String, code: String? = null, exit: Int? = null, shaped: Boolean = true,
         ): ToolResult {
             val s = if (shaped) spill.shape(call.id, output) else OutputSpill.Shaped(output, false, null)
             val result = ToolResult(
                 callId = call.id, tool = call.name, status = status, output = s.text, exitCode = exit,
-                durationMs = (System.nanoTime() - started) / 1_000_000, truncated = s.truncated, ref = s.ref, errorCode = code,
+                durationMs = (ticker() - started) / 1_000_000, truncated = s.truncated, ref = s.ref, errorCode = code,
             )
             runCatching { events.emit(EngineEvent.ToolFinished(result)) }
             return result
@@ -121,6 +133,10 @@ public class HarnessToolHost(
         /** sha256(ferramenta + "\n" + argumentos em JSON canônico). */
         public fun argsHash(tool: String, args: JsonValue): String =
             Workspace.sha256(tool + "\n" + Json.write(args, sortKeys = true))
+
+        public fun argsHash(call: ToolCall): String =
+            runCatching { argsHash(call.name, Json.parse(call.argumentsJson.ifBlank { "{}" })) }
+                .getOrElse { Workspace.sha256(call.name + "\n" + call.argumentsJson) }
     }
 }
 

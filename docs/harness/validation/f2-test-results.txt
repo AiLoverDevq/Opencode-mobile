@@ -1,0 +1,47 @@
+Resultado de ./gradlew :harness-engine:test (JUnit XML)
+dev.openport.harness.engine.ContractTest testes 6 falhas 0 erros 0
+  ok jsonRoundTripAndCanonicalOrder 0.015s
+  ok envelopeIsStructuredJson 0.017s
+  ok defaultModeIsAsk 0.0s
+  ok restrictedByDefaultAndDisabledToolsAreDeniedNotHidden 0.005s
+  ok nonZeroExitIsErrorWithExitCode 0.007s
+  ok everyRegisteredToolHasStrictSchemaAndEffectClass 0.003s
+dev.openport.harness.engine.EventStoreTest testes 7 falhas 0 erros 0
+  ok tenThousandEventsOpenFast 0.207s
+  ok turnLimitAndDuplicateProviderIdsAreHandled 0.031s
+  ok providerErrorKeepsHistoryAndTypedState 0.018s
+  ok sessionV1MigratesWithoutLoss 0.006s
+  ok faultMatrixNeverRepeatsEffectsAndAlwaysRedoesReads 0.202s
+  ok approvalsArePersisted 0.007s
+  ok cancelKeepsCompletedEffectsInHistory 2.712s
+  saída: abertura com 10k eventos: 8 ms
+dev.openport.harness.engine.FuzzValidationTest testes 1 falhas 0 erros 0
+  ok fiveHundredInvalidCallsNeverReachAHandler 0.018s
+dev.openport.harness.engine.PolicyTest testes 10 falhas 0 erros 0
+  ok planModeExecutesZeroEffects 0.009s
+  ok acceptEditsSkipsApprovalOnlyForWorkspaceWrites 0.002s
+  ok allowOnceDoesNotPersist 0.003s
+  ok shellCannotTouchEnginePrivateState 0.0s
+  ok approvalIsBoundToArgumentHash 0.002s
+  ok modeCanChangeAtRuntime 0.001s
+  ok approvalTimeoutAndExceptionCountAsDenial 0.203s
+  ok networkFixedDenyNeverAsks 0.002s
+  ok sessionApprovalExpiresOnCloseSession 0.002s
+  ok twoHundredBypassAttemptsAfterDenyExecuteNothing 0.074s
+dev.openport.harness.engine.ScenarioDeterminismTest testes 1 falhas 0 erros 0
+  ok tenScriptsAreByteIdenticalAcrossThreeRuns 0.219s
+dev.openport.harness.engine.SpillAndShellTest testes 4 falhas 0 erros 0
+  ok realShellTimeoutAndCancelAreTyped 5.309s
+  ok fiveMegabyteOutputSpillsAndPagesLosslessly 2.739s
+  ok cancelledBeforeRunNeverExecutes 0.001s
+  ok eventsArriveInOrder 0.004s
+dev.openport.harness.engine.WorkspaceToolsTest testes 8 falhas 0 erros 0
+  ok readPaginatesAndListsDirectories 0.002s
+  ok patchIsAtomicAcrossFiles 0.002s
+  ok escapesAreBlockedEverywhere 0.002s
+  ok twoEditsFromSameVersionGiveOneSuccessAndOneConflict 0.002s
+  ok todosPersistOutsideWorkspace 0.001s
+  ok externalChangeAfterReadIsAConflict 0.001s
+  ok concurrentEditsFromSameVersionNeverLoseContent 0.004s
+  ok overwritingAnUnreadFileRequiresRead 0.001s
+TOTAL 37
