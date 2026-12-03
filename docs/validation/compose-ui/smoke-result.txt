@@ -1,0 +1,2 @@
+PASS: original home/drawer/providers/Linux/files; added drawer entry; real Android shell stdout; Back returns to original UI
+Android SDK=28 ABI=x86_64

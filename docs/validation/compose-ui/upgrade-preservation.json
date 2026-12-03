@@ -1,0 +1,13 @@
+{
+  "source": "master 3608fc8 signed debug host installed before fixture creation",
+  "method": "adb install -r of new host, no uninstall/data clear",
+  "synthetic_only": true,
+  "unchanged_sha256": {
+    "files/project/upgrade-proof.txt": "223ab8bcb014a5d9461314383b72a1a150dbfdedf2ec69292563c717d4dd3320",
+    "files/todo.json": "0122c8d75bba04dd57ea71dcade9fb9d84e887029c18ea6991565da749450fde",
+    "files/harness-session-v1.json": "ac740a6788493ce68f83e38971cd66b9ae047f98f138e00ff80e271d6ff62df7",
+    "shared_prefs/harness-connection.xml": "74e41e453f4c426cca4f35fec15c9e9cf174a90578b715ce3da7c98debe86f4c"
+  },
+  "legacy_plan_copied_and_retained": true,
+  "emulator_instrumentation_after_update": "OK (1 test)"
+}

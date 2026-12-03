@@ -79,8 +79,9 @@ jobs:
           script: |
             adb install "$(find patched-apk -name opencode-original-harness-debug.apk)"
             adb install test-apk/harness-ui-test.apk
-            adb shell am instrument -w -r dev.openport.mobile.test/androidx.test.runner.AndroidJUnitRunner | tee ui-test.log
+            timeout 300 adb shell am instrument -w -r dev.openport.mobile.test/androidx.test.runner.AndroidJUnitRunner | tee ui-test.log
             mkdir -p build/ui-smoke
+            adb logcat -d > build/ui-smoke/logcat.txt
             adb pull /sdcard/Android/data/dev.openport.mobile/files/original-ui-proof/. build/ui-smoke
             grep -q 'OK (1 test)' ui-test.log
       - uses: actions/upload-artifact@v4

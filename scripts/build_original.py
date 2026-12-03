@@ -5,6 +5,7 @@ No decoded third-party library source is committed. The SHA-pinned APK is the
 source of truth for original code/resources, unpacked by apktool on every build.
 """
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,7 @@ import struct
 import subprocess
 import urllib.request
 import zipfile
+from relocate_addon import relocated_apk
 
 ROOT = Path(__file__).resolve().parents[1]
 APK_HASH = 'b81d8f81ca3f51c11aed4920f70adee32c84900e660c28bc6113ca819e73e17f'
@@ -53,6 +55,15 @@ def dex_classes(data):
     return result
 
 
+def resource_archive(apk):
+    result = io.BytesIO()
+    with zipfile.ZipFile(apk) as source, zipfile.ZipFile(result, 'w', zipfile.ZIP_STORED) as resources:
+        for name in source.namelist():
+            if name in ('resources.arsc', 'AndroidManifest.xml') or name.startswith('res/'):
+                resources.writestr(name, source.read(name))
+    return result.getvalue()
+
+
 def main():
     original = ROOT / 'OpenCode-Mobile-0.8.0-release.apk'
     if digest(original.read_bytes()) != APK_HASH:
@@ -66,6 +77,10 @@ def main():
         urllib.request.urlretrieve('https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar', tool)
     if digest(tool.read_bytes()) != TOOL_HASH:
         raise RuntimeError('apktool SHA256 differs')
+    # Private resources for the additive Activity, never merged into the host
+    # resource table (whose shrunk IDs differ from the new runtime's R fields).
+    resource_bytes = resource_archive(addon)
+    addon = relocated_apk(addon, tool, BUILD)
     decoded = BUILD / 'decoded'
     run('java', '-jar', tool, 'd', '-f', original, '-o', decoded)
     smali = decoded / 'smali'
@@ -92,7 +107,10 @@ def main():
         additive_types = set()
         dex_names = sorted(n for n in extra.namelist() if n.startswith('classes') and n.endswith('.dex'))
         for name in dex_names:
-            classes = dex_classes(extra.read(name))
+            data = extra.read(name)
+            if data[4:7] < b'038':
+                raise RuntimeError(f'Additive dex lost API26/DEX038 metadata: {name}')
+            classes = dex_classes(data)
             if classes & (original_types | additive_types):
                 raise RuntimeError(f'Duplicate dex classes: {classes & (original_types | additive_types)}')
             additive_types |= classes
@@ -108,8 +126,15 @@ def main():
                 out.writestr(info, host.read(name))
         for name in preserved:
             out.writestr(source.getinfo(name), source.read(name))
+        # New Compose owns an isolated JNI copy; preserve original library verbatim.
+        from relocate_addon import rewrite
+        for name in extra.namelist():
+            if name.startswith('lib/') and name.endswith('/libandroidx.graphics.path.so'):
+                native = extra.read(name).replace(b'androidx', b'openport')
+                out.writestr(name.replace('libandroidx.', 'libopenport.'), native)
         for index, name in enumerate(dex_names, 2):
             out.writestr(f'classes{index}.dex', extra.read(name), compress_type=zipfile.ZIP_DEFLATED)
+        out.writestr('assets/harness-resources.apk', resource_bytes, compress_type=zipfile.ZIP_DEFLATED)
         for name in ['assets/prompts/harness.txt', 'assets/licenses/Apache-2.0.txt']:
             if name in preserved_set:
                 if source.read(name) != extra.read(name):
@@ -132,7 +157,8 @@ def main():
     test_input = ROOT / 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'
     test_output = OUTPUT.parent / 'harness-ui-test.apk'
     if test_input.is_file():
-        run(tools / 'apksigner', 'sign', '--ks', key, '--ks-pass', 'pass:android', '--key-pass', 'pass:android', '--out', test_output, test_input)
+        relocated_test = relocated_apk(test_input, tool, BUILD, instrumentation=True)
+        run(tools / 'apksigner', 'sign', '--ks', key, '--ks-pass', 'pass:android', '--key-pass', 'pass:android', '--out', test_output, relocated_test)
         run(tools / 'apksigner', 'verify', '--verbose', test_output)
         certs = []
         for package in [OUTPUT, test_output]:
@@ -150,6 +176,7 @@ def main():
     proof = dict(original_sha256=APK_HASH, apktool_sha256=TOOL_HASH,
                  original_smali_files=len(hashes), changed_original_smali=changed,
                  preserved_binary_entries=len(preserved), extra_dex_classes=len(additive_types),
+                 additive_resource_archive_sha256=digest(resource_bytes),
                  duplicate_dex_classes=0, test_apk_signed_with_host_key=test_input.is_file(), output_sha256=digest(OUTPUT.read_bytes()))
     (BUILD / 'provenance.json').write_text(json.dumps(proof, indent=2) + '\n')
     print(json.dumps(proof, indent=2))
