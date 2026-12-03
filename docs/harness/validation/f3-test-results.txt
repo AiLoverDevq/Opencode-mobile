@@ -1,0 +1,58 @@
+Resultado de ./gradlew :harness-engine:test (JUnit XML)
+dev.openport.harness.engine.ContractTest testes 6 falhas 0 erros 0
+  ok jsonRoundTripAndCanonicalOrder 0.013s
+  ok envelopeIsStructuredJson 0.016s
+  ok defaultModeIsAsk 0.0s
+  ok restrictedByDefaultAndDisabledToolsAreDeniedNotHidden 0.004s
+  ok nonZeroExitIsErrorWithExitCode 0.006s
+  ok everyRegisteredToolHasStrictSchemaAndEffectClass 0.002s
+dev.openport.harness.engine.EventStoreTest testes 7 falhas 0 erros 0
+  ok tenThousandEventsOpenFast 0.176s
+  ok turnLimitAndDuplicateProviderIdsAreHandled 0.025s
+  ok providerErrorKeepsHistoryAndTypedState 0.017s
+  ok sessionV1MigratesWithoutLoss 0.014s
+  ok faultMatrixNeverRepeatsEffectsAndAlwaysRedoesReads 0.165s
+  ok approvalsArePersisted 0.006s
+  ok cancelKeepsCompletedEffectsInHistory 2.708s
+  saída: abertura com 10k eventos: 8 ms
+dev.openport.harness.engine.FuzzValidationTest testes 1 falhas 0 erros 0
+  ok fiveHundredInvalidCallsNeverReachAHandler 0.014s
+dev.openport.harness.engine.OutcomeEvidenceUsageTest testes 10 falhas 0 erros 0
+  ok editWithoutTestTriggersExactlyOneVerificationRequest 0.009s
+  ok usageFromThreeWiresIsSummedAndSurvivesNewConversation 0.009s
+  ok completedNeverFollowsProviderErrorOrLimits 0.005s
+  ok budgetCeilingReservesClosingRound 0.009s
+  ok sevenStopReasonsHaveDistinctLabels 0.033s
+  ok deniedLastToolIsPartial 0.005s
+  ok schemaV1DatabaseUpgradesToV2 0.003s
+  ok editAfterTestMakesEvidenceStale 0.015s
+  ok editThenPassingTestCompletesWithReport 0.008s
+  ok failingTestIsPartialNotCompleted 0.008s
+dev.openport.harness.engine.PolicyTest testes 10 falhas 0 erros 0
+  ok planModeExecutesZeroEffects 0.006s
+  ok acceptEditsSkipsApprovalOnlyForWorkspaceWrites 0.001s
+  ok allowOnceDoesNotPersist 0.0s
+  ok shellCannotTouchEnginePrivateState 0.0s
+  ok approvalIsBoundToArgumentHash 0.001s
+  ok modeCanChangeAtRuntime 0.001s
+  ok approvalTimeoutAndExceptionCountAsDenial 0.202s
+  ok networkFixedDenyNeverAsks 0.001s
+  ok sessionApprovalExpiresOnCloseSession 0.001s
+  ok twoHundredBypassAttemptsAfterDenyExecuteNothing 0.049s
+dev.openport.harness.engine.ScenarioDeterminismTest testes 1 falhas 0 erros 0
+  ok tenScriptsAreByteIdenticalAcrossThreeRuns 0.172s
+dev.openport.harness.engine.SpillAndShellTest testes 4 falhas 0 erros 0
+  ok realShellTimeoutAndCancelAreTyped 5.305s
+  ok fiveMegabyteOutputSpillsAndPagesLosslessly 2.294s
+  ok cancelledBeforeRunNeverExecutes 0.001s
+  ok eventsArriveInOrder 0.003s
+dev.openport.harness.engine.WorkspaceToolsTest testes 8 falhas 0 erros 0
+  ok readPaginatesAndListsDirectories 0.002s
+  ok patchIsAtomicAcrossFiles 0.002s
+  ok escapesAreBlockedEverywhere 0.002s
+  ok twoEditsFromSameVersionGiveOneSuccessAndOneConflict 0.001s
+  ok todosPersistOutsideWorkspace 0.0s
+  ok externalChangeAfterReadIsAConflict 0.001s
+  ok concurrentEditsFromSameVersionNeverLoseContent 0.004s
+  ok overwritingAnUnreadFileRequiresRead 0.001s
+TOTAL 47

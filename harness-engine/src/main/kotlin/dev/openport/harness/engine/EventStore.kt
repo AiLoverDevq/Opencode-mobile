@@ -32,7 +32,11 @@ public class EventStore(private val db: SqlDriver, private val clock: () -> Long
             SCHEMA.forEach { db.execute(it) }
             val version = db.query("SELECT value FROM meta WHERE key='schema_version'").firstOrNull()?.get("value") as String?
             if (version == null) db.execute("INSERT INTO meta(key, value) VALUES('schema_version', ?)", listOf(SCHEMA_VERSION.toString()))
-            else check(version.toInt() <= SCHEMA_VERSION) { "Banco do harness é de uma versão mais nova ($version)." }
+            else {
+                check(version.toInt() <= SCHEMA_VERSION) { "Banco do harness é de uma versão mais nova ($version)." }
+                // v1 → v2: as tabelas novas (usage, evidence, context_resets) são criadas pelo SCHEMA acima.
+                db.execute("UPDATE meta SET value=? WHERE key='schema_version'", listOf(SCHEMA_VERSION.toString()))
+            }
         }
     }
 
@@ -119,6 +123,64 @@ public class EventStore(private val db: SqlDriver, private val clock: () -> Long
         r["args_json"] as String, r["args_hash"] as String, EffectPhase.of(r["phase"] as String), r["status"] as String?,
     )
 
+    // ---------- contexto ("nova conversa" limpa o contexto, não o histórico nem os totais) ----------
+
+    public fun resetContext(sessionId: String) {
+        val last = db.query("SELECT COALESCE(MAX(seq), 0) AS s FROM messages WHERE session_id=?", listOf(sessionId)).first()["s"] as Long
+        db.execute("INSERT INTO context_resets(session_id, after_message, at) VALUES(?, ?, ?)", listOf(sessionId, last, clock()))
+    }
+
+    /** Mensagens enviadas ao modelo: as posteriores ao último "nova conversa". */
+    public fun contextHistory(sessionId: String): List<ChatMessage> {
+        val after = db.query("SELECT COALESCE(MAX(after_message), 0) AS a FROM context_resets WHERE session_id=?", listOf(sessionId))
+            .first()["a"] as Long
+        return db.query("SELECT json FROM messages WHERE session_id=? AND seq>? ORDER BY seq", listOf(sessionId, after))
+            .map { ChatMessage.fromJson(Json.parse(it["json"] as String)) }
+    }
+
+    // ---------- uso (ledger durável) ----------
+
+    public fun recordUsage(sessionId: String, runId: String, usage: Usage) {
+        db.execute(
+            "INSERT INTO usage(session_id, run_id, day, input, output, cached, calls) VALUES(?, ?, ?, ?, ?, ?, ?)",
+            listOf(sessionId, runId, clock() / 86_400_000L, usage.inputTokens, usage.outputTokens, usage.cachedInputTokens, usage.calls),
+        )
+    }
+
+    private fun sumUsage(where: String, args: List<Any?>): Usage {
+        val r = db.query(
+            "SELECT COALESCE(SUM(input),0) AS i, COALESCE(SUM(output),0) AS o, COALESCE(SUM(cached),0) AS c, COALESCE(SUM(calls),0) AS n FROM usage WHERE $where",
+            args,
+        ).first()
+        return Usage(r["i"] as Long, r["o"] as Long, r["c"] as Long, r["n"] as Long)
+    }
+
+    public fun runUsage(runId: String): Usage = sumUsage("run_id=?", listOf(runId))
+    public fun sessionUsage(sessionId: String): Usage = sumUsage("session_id=?", listOf(sessionId))
+    public fun dayUsage(epochDay: Long = clock() / 86_400_000L): Usage = sumUsage("day=?", listOf(epochDay))
+
+    // ---------- evidência ----------
+
+    public fun recordEvidence(sessionId: String, runId: String, command: String, exitCode: Int?, files: Map<String, String>) {
+        db.execute(
+            "INSERT INTO evidence(session_id, run_id, command, exit_code, files_json, at) VALUES(?, ?, ?, ?, ?, ?)",
+            listOf(sessionId, runId, command, exitCode?.toLong(), Json.write(Json.of(files)), clock()),
+        )
+    }
+
+    /** Arquivo coberto mudou: toda evidência com hash diferente para ele fica velha. */
+    public fun markStale(sessionId: String, file: String, currentHash: String) {
+        for (e in evidence(sessionId)) if (!e.stale && e.files[file] != null && e.files[file] != currentHash) {
+            db.execute("UPDATE evidence SET stale=1 WHERE id=?", listOf(e.id))
+        }
+    }
+
+    public fun evidence(sessionId: String): List<Evidence> =
+        db.query("SELECT * FROM evidence WHERE session_id=? ORDER BY id", listOf(sessionId)).map { r ->
+            val files = (Json.parse(r["files_json"] as String) as JsonValue.Obj).fields.mapValues { (it.value as JsonValue.Str).value }
+            Evidence(r["id"] as Long, r["run_id"] as String, r["command"] as String, (r["exit_code"] as Long?)?.toInt(), files, r["stale"] as Long != 0L)
+        }
+
     // ---------- eventos e aprovações ----------
 
     public fun event(sessionId: String, runId: String?, kind: String, payload: String) {
@@ -144,7 +206,7 @@ public class EventStore(private val db: SqlDriver, private val clock: () -> Long
         db.query("SELECT call_id, tool, args_hash, decision FROM approvals WHERE session_id=? ORDER BY seq", listOf(sessionId))
 
     public companion object {
-        public const val SCHEMA_VERSION: Int = 1
+        public const val SCHEMA_VERSION: Int = 2
 
         private val SCHEMA = listOf(
             "CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)",
@@ -160,6 +222,14 @@ public class EventStore(private val db: SqlDriver, private val clock: () -> Long
                 "kind TEXT NOT NULL, payload TEXT NOT NULL, at INTEGER NOT NULL)",
             "CREATE TABLE IF NOT EXISTS approvals(seq INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL, call_id TEXT NOT NULL, " +
                 "tool TEXT NOT NULL, args_hash TEXT NOT NULL, decision TEXT NOT NULL, at INTEGER NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS usage(seq INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL, run_id TEXT NOT NULL, " +
+                "day INTEGER NOT NULL, input INTEGER NOT NULL, output INTEGER NOT NULL, cached INTEGER NOT NULL, calls INTEGER NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS evidence(id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL, run_id TEXT NOT NULL, " +
+                "command TEXT NOT NULL, exit_code INTEGER, files_json TEXT NOT NULL, stale INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS context_resets(seq INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL, " +
+                "after_message INTEGER NOT NULL, at INTEGER NOT NULL)",
+            "CREATE INDEX IF NOT EXISTS usage_session ON usage(session_id, run_id)",
+            "CREATE INDEX IF NOT EXISTS usage_day ON usage(day)",
             "CREATE INDEX IF NOT EXISTS messages_session ON messages(session_id, seq)",
             "CREATE INDEX IF NOT EXISTS events_session ON events(session_id, seq)",
             "CREATE INDEX IF NOT EXISTS effects_pending ON effects(session_id, phase)",

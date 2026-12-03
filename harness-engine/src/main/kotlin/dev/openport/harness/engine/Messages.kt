@@ -17,6 +17,8 @@ public data class ChatMessage(
     val toolCalls: List<ToolCall> = emptyList(),
     val toolCallId: String? = null,
     val toolName: String? = null,
+    /** Uso de tokens informado pelo provedor nesta resposta (não vai para o histórico persistido). */
+    val usage: Usage? = null,
 ) {
     /** Forma OpenAI usada no histórico persistido e pelos adaptadores de provedor. */
     public fun toJson(): JsonValue.Obj {
