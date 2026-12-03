@@ -28,6 +28,7 @@ public class PolicyEngine(
     private val events: EngineEventSink,
     private val approvalTimeoutMs: Long,
 ) {
+    @Volatile public var decisionListener: ((ApprovalRequest, ApprovalDecision) -> Unit)? = null
     private val sessionGrants = ConcurrentHashMap.newKeySet<String>()
     private val deniedHashes = ConcurrentHashMap.newKeySet<String>()
     private val deniedTargets = ConcurrentHashMap.newKeySet<String>()
@@ -54,7 +55,9 @@ public class PolicyEngine(
         // 3. Aprovação de sessão para exatamente estes argumentos.
         if (argsHash in sessionGrants) return PolicyOutcome.Allow("aprovado_nesta_sessao")
         // 4. Pergunta ao usuário (falha fechada).
-        val decision = ask(ApprovalRequest(call.id, spec.name, effect, invocation.title, invocation.detail, argsHash))
+        val request = ApprovalRequest(call.id, spec.name, effect, invocation.title, invocation.detail, argsHash)
+        val decision = ask(request)
+        runCatching { decisionListener?.invoke(request, decision) }
         return when (decision) {
             ApprovalDecision.ALLOW_ONCE -> PolicyOutcome.Allow("aprovado_uma_vez")
             ApprovalDecision.ALLOW_SESSION -> { sessionGrants += argsHash; PolicyOutcome.Allow("aprovado_nesta_sessao") }

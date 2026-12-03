@@ -55,6 +55,7 @@ host.closeSession()                                  // aprovações "nesta sess
 | `ShellRunner` | O app injeta a implementação Android/PRoot. `JvmShellRunner` existe para testes e desktop. |
 | `WebFetcher` | `JvmWebFetcher`: só HTTPS público, sem redirecionamento automático (cada salto é rechecado), 256 KiB. |
 | `TaskDelegate` | Subagente. O motor não roda filhos na F1, só despacha. |
+| `RunKernel`, `EventStore`, `SqlDriver`, `ModelClient`, `ChatMessage` (F2) | Loop persistido, log SQLite, retomada (`reconcile()`) e migração do `session-v1`. Detalhes em `F2.md`. |
 
 ### Como ligar no app (para a UI)
 
@@ -98,9 +99,9 @@ Os nomes são os mesmos do harness atual. Todas têm schema estrito (`additional
 
 | Fase | Status | PR |
 |---|---|---|
-| F0 base de testes | **Parcial.** Existem os fixtures de ferramentas (aprovação roteirizada, shell/fetch contadores, eventos). Provedor falso roteirizado e injetor de falhas ficam com a F2. | (no PR da F1) |
+| F0 base de testes | **Implementada.** Fixtures de ferramentas (F1); provedor falso roteirizado, injetor de falhas nos 6 pontos e roteiros determinísticos (F2). | PR #4 + PR da F2 |
 | F1 contrato e política | **Implementada e testada na JVM.** Ainda não ligada à UI nem validada em aparelho. | ver `F1.md` |
-| F2 eventos SQLite e retomada | Pendente | — |
+| F2 eventos SQLite e retomada | **Implementada e testada na JVM** (SQLite real via JDBC). Adaptador Android documentado, não validado em aparelho. | ver `F2.md` |
 | F3 estados finais, evidência e custo | Pendente | — |
 | F4 contexto, memória e skills | Pendente | — |
 | F5 subagentes paralelos | Pendente | — |
@@ -108,4 +109,4 @@ Os nomes são os mesmos do harness atual. Todas têm schema estrito (`additional
 | F7 MCP por HTTP | Pendente | — |
 | F8 workers com escrita | Pendente | — |
 
-**A fusão não está completa.** Só a F1 está entregue.
+**A fusão não está completa.** F0, F1 e F2 estão entregues na JVM; F3 a F8 estão pendentes, e nada foi validado em aparelho.
