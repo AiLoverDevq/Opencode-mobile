@@ -103,3 +103,7 @@ nativo em aparelho. Terminal continua sem PTY/ANSI/TUI; Explore é sequencial e
 somente leitura. PRoot não é sandbox de segurança; chaves ficam em preferências
 privadas, sem Keystore adicional. Licenças originais preservadas; a proveniência
 das fontes/patches exatos dos binários GPL ainda precisa revisão do mantenedor.
+
+## Console integrado à tela Linux
+
+Detalhes do hook nativo, execução, limites e provas reais: [ORIGINAL_LINUX_CONSOLE.md](ORIGINAL_LINUX_CONSOLE.md).

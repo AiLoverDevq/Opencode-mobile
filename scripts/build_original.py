@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Rebuild the real 0.8.0 host with two smali calls and an isolated #2 extra dex.
+"""Rebuild the original 0.8.0 host plus a console in its Linux composition.
 
 No decoded third-party library source is committed. The SHA-pinned APK is the
 source of truth for original code/resources, unpacked by apktool on every build.
 """
 import hashlib
+from linux_console_patch import patch_linux
 import json
 import os
 from pathlib import Path
@@ -76,9 +77,14 @@ def main():
     drawer = smali / 'm1/d1.smali'
     anchor = '    invoke-static/range {v2 .. v7}, Lm1/e1;->b(Ljava/lang/String;Lm1/E;ZLA1/a;LG/p;I)V\n\n    sget-wide v27, Lm1/e1;->f:J'
     replace_once(drawer, anchor, anchor.replace('\n\n    sget-wide', '\n\n    iget-boolean v2, v0, Lm1/d1;->j:Z\n\n    iget-object v3, v0, Lm1/d1;->d:LA1/a;\n\n    invoke-static {v13, v2, v3}, Ldev/openport/harness/OriginalBridge;->drawerEntry(LG/p;ZLA1/a;)V\n\n    sget-wide'))
+    patch_linux(smali, replace_once)
     changed = sorted(name for name, sha in hashes.items() if digest((smali / name).read_bytes()) != sha)
-    if changed != ['dev/openport/mobile/MainActivity.smali', 'm1/d1.smali']:
+    if changed != ['a/a.smali', 'dev/openport/mobile/MainActivity.smali', 'm1/d1.smali']:
         raise RuntimeError(f'Unexpected original code changes: {changed}')
+    added = sorted(str(p.relative_to(smali)) for p in smali.rglob('*.smali') if str(p.relative_to(smali)) not in hashes)
+    expected_added = ['dev/openport/harness/console/ConsoleLabel.smali', 'dev/openport/harness/console/ConsoleUi.smali']
+    if added != expected_added:
+        raise RuntimeError(f'Unexpected smali additions: {added}')
     manifest = decoded / 'AndroidManifest.xml'
     replace_once(manifest, '    </application>', '''        <activity android:name="dev.openport.harness.WorkbenchActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize" />
         <receiver android:name="dev.openport.harness.AlpineCallback" android:exported="false" />
@@ -88,15 +94,15 @@ def main():
     run('java', '-jar', tool, 'b', decoded, '-o', unsigned)
     combined = BUILD / 'combined.apk'
     with zipfile.ZipFile(original) as source, zipfile.ZipFile(addon) as extra, zipfile.ZipFile(unsigned) as host, zipfile.ZipFile(combined, 'w') as out:
-        original_types = dex_classes(source.read('classes.dex'))
+        host_types = dex_classes(host.read('classes.dex'))
         additive_types = set()
         dex_names = sorted(n for n in extra.namelist() if n.startswith('classes') and n.endswith('.dex'))
         for name in dex_names:
             classes = dex_classes(extra.read(name))
-            if classes & (original_types | additive_types):
-                raise RuntimeError(f'Duplicate dex classes: {classes & (original_types | additive_types)}')
+            if classes & (host_types | additive_types):
+                raise RuntimeError(f'Duplicate dex classes: {classes & (host_types | additive_types)}')
             additive_types |= classes
-        if any(n.startswith(('LA1/', 'LG/', 'Lm1/')) for n in additive_types):
+        if any(n.startswith(('LA1/', 'LG/', 'Lm1/', 'Ln1/')) for n in additive_types):
             raise RuntimeError('Compile-only original API stubs leaked into extra dex')
         # Preserve the original resource table and every binary resource/asset/native library.
         # apktool public IDs keep the rebuilt manifest references compatible with this table.
@@ -148,7 +154,7 @@ def main():
         if not final.read('AndroidManifest.xml').startswith(b'\x03\x00\x08\x00'):
             raise RuntimeError('Manifest is not binary Android XML')
     proof = dict(original_sha256=APK_HASH, apktool_sha256=TOOL_HASH,
-                 original_smali_files=len(hashes), changed_original_smali=changed,
+                 original_smali_files=len(hashes), changed_original_smali=changed, added_host_smali=added, console_enabled=True,
                  preserved_binary_entries=len(preserved), extra_dex_classes=len(additive_types),
                  duplicate_dex_classes=0, test_apk_signed_with_host_key=test_input.is_file(), output_sha256=digest(OUTPUT.read_bytes()))
     (BUILD / 'provenance.json').write_text(json.dumps(proof, indent=2) + '\n')

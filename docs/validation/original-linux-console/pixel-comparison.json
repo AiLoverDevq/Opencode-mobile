@@ -1,0 +1,18 @@
+{
+  "viewport": [
+    1080,
+    1920
+  ],
+  "unchanged_rect": [
+    0,
+    64,
+    1080,
+    1150
+  ],
+  "region": "App header + Alpine title/description/card; excludes system clock and inserted console",
+  "compared_pixels": 1172880,
+  "different_pixels": 0,
+  "identical": true,
+  "before_sha256": "4247cdc9276f01aa2670a3b1e5eab65cb67bc052f9ae5f7afccb1791ffa2c110",
+  "after_sha256": "1ea5c2ada9ff17d2ef70fa0ee8188be2ca505a2132f08315de1d07dea0df1ef0"
+}
