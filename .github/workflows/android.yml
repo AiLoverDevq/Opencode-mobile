@@ -36,7 +36,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: android-ui-test-apk
-          path: app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          path: build/outputs/apk/restore-look/harness-ui-test.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -76,7 +76,7 @@ jobs:
           disable-animations: true
           script: |
             adb install "$(find patched-apk -name opencode-original-harness-debug.apk)"
-            adb install test-apk/app-debug-androidTest.apk
+            adb install test-apk/harness-ui-test.apk
             adb shell am instrument -w -r dev.openport.mobile.test/androidx.test.runner.AndroidJUnitRunner | tee ui-test.log
             mkdir -p build/ui-smoke
             adb pull /sdcard/Android/data/dev.openport.mobile/files/original-ui-proof/. build/ui-smoke

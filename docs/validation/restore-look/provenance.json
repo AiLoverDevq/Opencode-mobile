@@ -9,5 +9,6 @@
   "preserved_binary_entries": 28,
   "extra_dex_classes": 2354,
   "duplicate_dex_classes": 0,
-  "output_sha256": "7919807d3acd8369508b5757bd29684728285aebaf35f5edf71295af684e6ed9"
+  "test_apk_signed_with_host_key": true,
+  "output_sha256": "e76b7861c4d944d8a7c1cdafd34705941eaef77ca991f499c11565bbdab1c1c4"
 }

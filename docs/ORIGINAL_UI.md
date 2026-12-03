@@ -34,6 +34,8 @@ uma implementação visual Kotlin/Java nova. Nenhuma migração Compose foi feit
    e a licença Apache do módulo. IDs públicos originais são mantidos pelo apktool.
 7. Rejeita classes DEX duplicadas e stubs originais indevidamente empacotados;
    alinha, assina com chave **debug**, verifica assinatura e grava `provenance.json`.
+   O APK de instrumentação é reassinado com a mesma chave, e os certificados
+   SHA256 são comparados: não dependemos de qual debug keystore o AGP escolhe no CI.
 
 `original-api/` contém apenas quatro descritores Java **compileOnly**, para ligar
 contra `A1.a`, `G.p`, `m1.E` e `m1.e1`. Eles nunca entram no APK. Não são uma cópia

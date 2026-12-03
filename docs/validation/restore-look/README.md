@@ -65,3 +65,12 @@ arquivo XML anterior. As capturas Depois acima vieram do teste final aprovado.
 Limites: sem aparelho físico, API paga/credencial, Termux externo ou validação PRoot
 no aparelho. Não há evidência para dizer que todos os fluxos de provedor e todos
 os estados originais foram testados.
+
+## Correção encontrada no primeiro CI remoto
+
+O build passou, mas Android recusou iniciar a instrumentação porque os APKs
+do host e do teste estavam com certificados diferentes. O build agora reassina
+explicitamente o test APK com a mesma chave debug do host e compara os dois
+SHA256 de certificado, em vez de pressupor a escolha de debug keystore do AGP.
+A verificação de assinatura/igualdade passou localmente; as telas e o código
+de execução não mudaram por essa correção.

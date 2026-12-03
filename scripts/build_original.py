@@ -127,6 +127,20 @@ def main():
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     run(tools / 'apksigner', 'sign', '--ks', key, '--ks-pass', 'pass:android', '--key-pass', 'pass:android', '--out', OUTPUT, aligned)
     run(tools / 'apksigner', 'verify', '--verbose', OUTPUT)
+    # AGP may choose an SDK-specific debug keystore on CI. The instrumentation
+    # APK must use the host's exact signing key, independent of that environment.
+    test_input = ROOT / 'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'
+    test_output = OUTPUT.parent / 'harness-ui-test.apk'
+    if test_input.is_file():
+        run(tools / 'apksigner', 'sign', '--ks', key, '--ks-pass', 'pass:android', '--key-pass', 'pass:android', '--out', test_output, test_input)
+        run(tools / 'apksigner', 'verify', '--verbose', test_output)
+        certs = []
+        for package in [OUTPUT, test_output]:
+            report = subprocess.check_output([str(tools / 'apksigner'), 'verify', '--print-certs', str(package)], text=True)
+            certs.append(next(line for line in report.splitlines() if 'certificate SHA-256 digest:' in line))
+        if certs[0] != certs[1]:
+            raise RuntimeError('Host and test signing certificates differ')
+
     with zipfile.ZipFile(original) as source, zipfile.ZipFile(OUTPUT) as final:
         for name in preserved:
             if source.read(name) != final.read(name):
@@ -136,7 +150,7 @@ def main():
     proof = dict(original_sha256=APK_HASH, apktool_sha256=TOOL_HASH,
                  original_smali_files=len(hashes), changed_original_smali=changed,
                  preserved_binary_entries=len(preserved), extra_dex_classes=len(additive_types),
-                 duplicate_dex_classes=0, output_sha256=digest(OUTPUT.read_bytes()))
+                 duplicate_dex_classes=0, test_apk_signed_with_host_key=test_input.is_file(), output_sha256=digest(OUTPUT.read_bytes()))
     (BUILD / 'provenance.json').write_text(json.dumps(proof, indent=2) + '\n')
     print(json.dumps(proof, indent=2))
     print(OUTPUT)
