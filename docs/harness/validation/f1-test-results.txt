@@ -1,0 +1,36 @@
+Resultado de ./gradlew :harness-engine:test (JUnit XML)
+dev.openport.harness.engine.ContractTest testes 6 falhas 0 erros 0
+  ok jsonRoundTripAndCanonicalOrder 0.026s
+  ok envelopeIsStructuredJson 0.025s
+  ok defaultModeIsAsk 0.0s
+  ok restrictedByDefaultAndDisabledToolsAreDeniedNotHidden 0.007s
+  ok nonZeroExitIsErrorWithExitCode 0.009s
+  ok everyRegisteredToolHasStrictSchemaAndEffectClass 0.004s
+dev.openport.harness.engine.FuzzValidationTest testes 1 falhas 0 erros 0
+  ok fiveHundredInvalidCallsNeverReachAHandler 0.038s
+dev.openport.harness.engine.PolicyTest testes 10 falhas 0 erros 0
+  ok planModeExecutesZeroEffects 0.022s
+  ok acceptEditsSkipsApprovalOnlyForWorkspaceWrites 0.002s
+  ok allowOnceDoesNotPersist 0.002s
+  ok shellCannotTouchEnginePrivateState 0.001s
+  ok approvalIsBoundToArgumentHash 0.002s
+  ok modeCanChangeAtRuntime 0.001s
+  ok approvalTimeoutAndExceptionCountAsDenial 0.203s
+  ok networkFixedDenyNeverAsks 0.003s
+  ok sessionApprovalExpiresOnCloseSession 0.002s
+  ok twoHundredBypassAttemptsAfterDenyExecuteNothing 0.115s
+dev.openport.harness.engine.SpillAndShellTest testes 4 falhas 0 erros 0
+  ok realShellTimeoutAndCancelAreTyped 5.317s
+  ok fiveMegabyteOutputSpillsAndPagesLosslessly 3.462s
+  ok cancelledBeforeRunNeverExecutes 0.001s
+  ok eventsArriveInOrder 0.005s
+dev.openport.harness.engine.WorkspaceToolsTest testes 8 falhas 0 erros 0
+  ok readPaginatesAndListsDirectories 0.003s
+  ok patchIsAtomicAcrossFiles 0.002s
+  ok escapesAreBlockedEverywhere 0.003s
+  ok twoEditsFromSameVersionGiveOneSuccessAndOneConflict 0.002s
+  ok todosPersistOutsideWorkspace 0.001s
+  ok externalChangeAfterReadIsAConflict 0.002s
+  ok concurrentEditsFromSameVersionNeverLoseContent 0.004s
+  ok overwritingAnUnreadFileRequiresRead 0.002s
+TOTAL 29
