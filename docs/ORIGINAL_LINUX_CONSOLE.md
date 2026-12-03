@@ -61,7 +61,7 @@ ANDROID_HOME=/opt/android python3 scripts/build_original.py
 Emulador x86_64 API28 / Pixel2, 1080×1920, densidade420, TCG sem KVM.
 
 - 24 testes JVM aprovados (18 existentes + 6 do runner): echo, stderr/exit7, progresso/limite de saída, timeout, cancelar grupo e impedir escrita tardia, cancelar antes de iniciar e rejeitar entrada inválida.
-- 6 guardas Python; lint, APK, apktool, zipalign, assinaturas v2/v3 e certificado compartilhado host/teste aprovados.
+- 10 guardas Python; lint, APK, apktool, zipalign, assinaturas v2/v3 e certificado compartilhado host/teste aprovados.
 - Instrumentação real: original antes **OK (1 test)**; patch **OK (1 test)**. Campo editado e botões acionados por accessibility, nunca por chamada direta ao adapter.
 - Android real no emulador executou echo, erro com exit7, comando de seis segundos com progresso e término, cancelar comando e confirmar grupo encerrado, executar depois de cancelar e cancelar ao navegar para Provedores.
 - `adb install -r`, sem desinstalar/limpar dados, preservou fixtures sintéticas de workspace, sessão e preferências.
@@ -97,3 +97,7 @@ O teste de upgrade usa os dois APKs re-assinados com a **mesma chave debug**. N�
 ## Limites
 
 Não testado em aparelho físico, outras ABIs, fonte ampliada/TalkBack/rotação, provedor pago ou execução real Alpine/Termux. O cancelamento foi verificado no grupo normal do shell API28; não é uma promessa contra processos que escapem deliberadamente. Migração total de motor, aprovações no chat e plano original continuam para os próximos passos, não estão incluídos neste console.
+
+### Ajuste do wrapper CI
+
+O primeiro run do CI executou a instrumentação com sucesso (`OK (1 test)`), mas o wrapper falhou em `${PIPESTATUS[0]}` porque android-emulator-runner executa cada linha isoladamente em `/bin/sh`. O wrapper agora vive num único script Bash com `pipefail`, timeout e trap de coleta de evidências. Quatro testes mockados cobrem sucesso, falha JUnit com adb exit0, erro adb e timeout sem mascarar o status. Não muda o APK nem as capturas.

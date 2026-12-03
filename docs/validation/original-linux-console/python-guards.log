@@ -1,0 +1,15 @@
+test_dex_class_reader_reports_real_original_classes (test_build_original.BuildGuards.test_dex_class_reader_reports_real_original_classes) ... ok
+test_invalid_dex_rejected (test_build_original.BuildGuards.test_invalid_dex_rejected) ... ok
+test_original_apk_is_exact_input (test_build_original.BuildGuards.test_original_apk_is_exact_input) ... ok
+test_patch_requires_unique_anchor (test_build_original.BuildGuards.test_patch_requires_unique_anchor) ... ok
+test_hook_is_unique_and_preserves_surrounding_source (test_linux_console_patch.LinuxPatchTest.test_hook_is_unique_and_preserves_surrounding_source) ... ok
+test_ui_glue_calls_only_original_compiled_controls (test_linux_console_patch.LinuxPatchTest.test_ui_glue_calls_only_original_compiled_controls) ... ok
+test_adb_error_survives_tee_and_diagnostic_collection (test_ui_smoke.UiSmokeWrapperTest.test_adb_error_survives_tee_and_diagnostic_collection) ... ok
+test_junit_failure_is_not_hidden_by_zero_adb_exit (test_ui_smoke.UiSmokeWrapperTest.test_junit_failure_is_not_hidden_by_zero_adb_exit) ... ok
+test_success_collects_diagnostics (test_ui_smoke.UiSmokeWrapperTest.test_success_collects_diagnostics) ... ok
+test_timeout_is_preserved (test_ui_smoke.UiSmokeWrapperTest.test_timeout_is_preserved) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.198s
+
+OK
