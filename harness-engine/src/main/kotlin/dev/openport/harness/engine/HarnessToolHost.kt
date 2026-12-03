@@ -20,7 +20,7 @@ public class HarnessToolHost(
     private val capabilities: Set<EffectClass> = config.capabilities
     internal val workspace: Workspace = Workspace(config.workspaceRoot, listOf(stateDir))
     internal val registry: ToolRegistry = ToolRegistry()
-    private val policy = PolicyEngine(config.mode, approvals, events, config.approvalTimeoutMs)
+    private val policy = PolicyEngine(config.mode, approvals, events, config.approvalTimeoutMs, config.confirmReads)
     private val spill = OutputSpill(stateDir, config.maxModelOutputChars)
 
     /** Último hash conhecido de cada arquivo (leitura ou escrita própria): base do `expectedHash`. */
