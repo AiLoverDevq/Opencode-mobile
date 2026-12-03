@@ -1,0 +1,4 @@
+home: content crop (0, 63, 1080, 1794), changed pixels 0, total pixels 1869480
+providers: content crop (0, 63, 1080, 1794), changed pixels 0, total pixels 1869480
+linux: content crop (0, 63, 1080, 1794), changed pixels 0, total pixels 1869480
+files: content crop (0, 63, 1080, 1794), changed pixels 0, total pixels 1869480

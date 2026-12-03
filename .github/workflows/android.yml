@@ -1,7 +1,7 @@
 name: Android
 on:
   push:
-    branches: [master, 'feat/**']
+    branches: [master, 'feat/**', 'fix/**']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -23,16 +23,66 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
-      - name: Verify debug APK signature
-        run: '"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk'
+      - name: Test and compile additive dex (not the original UI)
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest
+      - name: Test fail-closed original APK hook guards
+        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+      - name: Rebuild original host, append harness dex, sign and verify
+        run: python3 scripts/build_original.py
       - uses: actions/upload-artifact@v4
         with:
           name: opencode-mobile-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: build/outputs/apk/restore-look/opencode-original-harness-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-ui-test-apk
+          path: build/outputs/apk/restore-look/harness-ui-test.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: android-reports
           path: |
             app/build/reports
+            build/original-host/provenance.json
+  original-ui-smoke:
+    needs: debug
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: opencode-mobile-debug
+          path: patched-apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-ui-test-apk
+          path: test-apk
+      - name: Enable KVM for the test emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 28
+          arch: x86_64
+          target: default
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            adb install "$(find patched-apk -name opencode-original-harness-debug.apk)"
+            adb install test-apk/harness-ui-test.apk
+            adb shell am instrument -w -r dev.openport.mobile.test/androidx.test.runner.AndroidJUnitRunner | tee ui-test.log
+            mkdir -p build/ui-smoke
+            adb pull /sdcard/Android/data/dev.openport.mobile/files/original-ui-proof/. build/ui-smoke
+            grep -q 'OK (1 test)' ui-test.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-ui-emulator-proof
+          path: build/ui-smoke

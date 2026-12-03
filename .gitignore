@@ -3,3 +3,9 @@
 local.properties
 *.jks
 .idea/
+
+/build/
+/original-api/build/
+
+__pycache__/
+*.pyc

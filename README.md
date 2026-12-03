@@ -1,3 +1,47 @@
+# OpenCode Mobile — interface original + extensão
+
+**O app volta a executar a interface compilada do APK 0.8.0.** Não é uma recriação
+visual. O menu lateral original ganha **Terminal e ferramentas**, que abre os
+recursos do PR #2 em uma tela separada. O chat original não foi substituído.
+
+## Gerar o APK correto
+
+```sh
+./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest
+python3 -m unittest discover -s scripts -p 'test_*.py' -v
+python3 scripts/build_original.py
+```
+
+JDK17; SDK Android35/build-tools35. O último comando baixa o apktool2.11.1 com
+SHA256 fixo, decodifica o APK original, aplica dois hooks, junta o DEX adicional,
+alinha, assina debug e verifica o pacote.
+
+**Entrega:** `build/outputs/apk/restore-look/opencode-original-harness-debug.apk`
+ou artefato **opencode-mobile-debug** do GitHub Actions. Não instale o APK
+intermediário de `app/build/...`: ele contém apenas o módulo adicional.
+
+Assinatura debug diferente da original: pode exigir desinstalar a versão anterior
+com perda de dados. Faça backup. Não há chave release disponível.
+
+- UI original: próprio DEX e recursos do APK na raiz; 2.805/2.807 smali sem mudanças,
+  com dois hooks pequenos nos restantes; recursos binários originais byte a byte.
+- Fonte legível em `app/`: extensão Java do PR #2, namespace `dev.openport.harness`.
+- `original-api/`: somente descritores compileOnly, nunca empacotados.
+- Chat/provedores/histórico originais não são convertidos para os do módulo.
+  Ambos usam a mesma pasta de arquivos, mas têm conexão e sessão separadas.
+- CI: testes JVM, lint, apktool, assinatura e smoke Android com screenshots reais.
+
+Veja [arquitetura, causa e fronteira da correção](docs/ORIGINAL_UI.md) e
+[provas visuais](docs/validation/restore-look/README.md).
+
+---
+
+## Documentação histórica do módulo #2
+
+O texto abaixo descreve os recursos da extensão; não descreve a tela inicial
+original restaurada. O Java anterior foi reconstruído manualmente, **não é o
+Kotlin original desofuscado**.
+
 # OpenCode Mobile
 
 Código Android reconstruído a partir de `OpenCode-Mobile-0.8.0-release.apk`.

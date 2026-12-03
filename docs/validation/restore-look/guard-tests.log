@@ -1,0 +1,9 @@
+test_dex_class_reader_reports_real_original_classes (test_build_original.BuildGuards.test_dex_class_reader_reports_real_original_classes) ... ok
+test_invalid_dex_rejected (test_build_original.BuildGuards.test_invalid_dex_rejected) ... ok
+test_original_apk_is_exact_input (test_build_original.BuildGuards.test_original_apk_is_exact_input) ... ok
+test_patch_requires_unique_anchor (test_build_original.BuildGuards.test_patch_requires_unique_anchor) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.025s
+
+OK

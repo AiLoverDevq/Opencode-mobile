@@ -1,3 +1,6 @@
+> **Histórico dos PRs #1/#2.** A entrega atual usa o próprio DEX original como
+> host visual, não a reconstrução abaixo. Consulte [ORIGINAL_UI.md](ORIGINAL_UI.md).
+
 # Recuperação do APK 0.8.0
 
 Entrada: APK da raiz no commit `92cf262aaf8aee923bc43238b9f76513ffd5595c`.

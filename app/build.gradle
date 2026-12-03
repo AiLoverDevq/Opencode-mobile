@@ -1,6 +1,6 @@
 plugins { id 'com.android.application' }
 android {
-    namespace 'dev.openport.mobile'
+    namespace 'dev.openport.harness'
     compileSdk 35
     defaultConfig {
         applicationId 'dev.openport.mobile'
@@ -8,6 +8,7 @@ android {
         targetSdk 35
         versionCode 8
         versionName '0.8.0'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     packaging { jniLibs { useLegacyPackaging = true } }
@@ -15,7 +16,10 @@ android {
     lint { abortOnError = true }
 }
 dependencies {
+    compileOnly project(':original-api')
     implementation 'org.apache.commons:commons-compress:1.27.1'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.json:json:20240303'
 }
