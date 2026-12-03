@@ -1,0 +1,5 @@
+<resources>
+    <string name="working_elapsed">%1$s · %2$ds</string>
+    <string name="finished_elapsed">● Pronto · %1$ds</string>
+    <string name="explore_prompt">Explore os arquivos desta pasta e sugira um plano. Não altere nada ainda.</string>
+</resources>

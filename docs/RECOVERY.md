@@ -29,7 +29,7 @@ com nomes descritivos e testes. Nenhuma classe de biblioteca ofuscada é
 copiada para o conjunto compilado. A UI usa os widgets Android da plataforma,
 em vez de recompilar a implementação interna descompilada de Compose.
 
-## Diferenças conhecidas da primeira reconstrução
+## Diferenças conhecidas da primeira reconstrução (histórico do PR 1)
 
 - UI de chat/arquivos/conexão reconstruída, não réplica visual da UI Compose.
 - Sem streaming de tokens (respostas completas), seletor/importação de pasta SAF,
@@ -49,3 +49,18 @@ O APK contém PRoot GPL-2.0, talloc e libandroid-shmem; conservar os avisos
 não substitui fornecer os fontes correspondentes exigidos pelas licenças.
 A procedência exata/patches do PRoot e a oferta de fontes do distribuidor original
 não são verificáveis somente pelo APK. Não atribuímos licença MIT a todo o app.
+
+## Rodada de melhorias (PR 2)
+
+TerminalSession/ProcessRunner implementam console persistente e execução limitada.
+LocalRuntime/RootfsInstaller ativam os binários preservados com extração offline e
+smoke test no dispositivo; os três arquivos Alpine são realmente extraídos nos testes JVM.
+HarnessTools/ChildSessions adicionam bash, webfetch e sessões Explore sem privilégios de escrita.
+A UI de WorkbenchActivity é nova e usa os tokens de DESIGN.md. Read ganhou paginação.
+O transporte Gemini preserva partes opacas/thoughtSignature entre chamadas de ferramentas.
+Os avisos/licenças e limitações de procedência dos binários continuam se aplicando.
+
+Novas dependências não são código descompilado: Apache Commons Compress 1.27.1 e
+suas dependências transitivas (Commons IO/Codec/Lang) são resolvidas por Gradle/Maven
+Central sob Apache-2.0; seus avisos são preservados no empacotamento. Veja também
+`assets/licenses/Apache-2.0.txt`.
