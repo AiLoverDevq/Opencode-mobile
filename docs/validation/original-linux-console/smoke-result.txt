@@ -1,0 +1,3 @@
+PASS: original Linux UI; actual echo/stdout, stderr/exit7, long progress/completion, group cancellation, subsequent command, cancellation on leaving original composition, original provider/files navigation; no separate Activity
+PASS: real install -r upgrade preserved workspace/session/preferences fixtures
+Android SDK=28 ABI=x86_64

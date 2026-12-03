@@ -1,0 +1,9 @@
+{
+  "original_apk_sha256": "b81d8f81ca3f51c11aed4920f70adee32c84900e660c28bc6113ca819e73e17f",
+  "baseline_apk_sha256": "eaee96e9316fee009a0aa0a117d3dc7ab409e16eb006ee00e5109f68490953ed",
+  "original_dex_sha256": "4711745b738a335bab715b8bea270e669b7d86707eb1bfba42955c11113b163f",
+  "baseline_dex_sha256": "4711745b738a335bab715b8bea270e669b7d86707eb1bfba42955c11113b163f",
+  "unchanged_application_entries": 30,
+  "ui_code_changed": false,
+  "signature": "debug; differs from release"
+}

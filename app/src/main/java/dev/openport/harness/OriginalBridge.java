@@ -11,6 +11,7 @@ public final class OriginalBridge {
 
   public static void install(Activity activity) {
     host = new WeakReference<>(activity);
+    dev.openport.harness.console.LinuxConsoleAdapter.install(activity);
   }
 
   /** Calls the original APK's own drawer-row composable, not a re-created row. */
