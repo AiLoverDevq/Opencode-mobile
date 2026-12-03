@@ -1,0 +1,30 @@
+// Motor do harness (fusão Claude Code + Hermes): Kotlin JVM puro, sem Android e sem dependências
+// de terceiros, para ser testado na JVM e ligado depois pela UI Compose do app.
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+
+plugins { id 'org.jetbrains.kotlin.jvm' }
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+kotlin {
+    explicitApi()
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_17
+        // O APK original já embarca o kotlin-stdlib; não usar API mais nova que a dele.
+        apiVersion = KotlinVersion.KOTLIN_2_0
+        languageVersion = KotlinVersion.KOTLIN_2_0
+        allWarningsAsErrors = true
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
+
+tasks.withType(Test).configureEach {
+    testLogging { events 'failed'; exceptionFormat 'full' }
+}
