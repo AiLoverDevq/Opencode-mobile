@@ -56,6 +56,7 @@ host.closeSession()                                  // aprovações "nesta sess
 | `WebFetcher` | `JvmWebFetcher`: só HTTPS público, sem redirecionamento automático (cada salto é rechecado), 256 KiB. |
 | `TaskDelegate` | Subagente. O motor não roda filhos na F1, só despacha. |
 | `RunKernel`, `EventStore`, `SqlDriver`, `ModelClient`, `ChatMessage` (F2) | Loop persistido, log SQLite, retomada (`reconcile()`) e migração do `session-v1`. Detalhes em `F2.md`. |
+| `RunState`, `RunReport`, `Usage`, `Evidence`, `EngineEvent.RunFinished` (F3) | Estados finais com texto distinto, relatório honesto, uso por execução/conversa/dia, teto de orçamento. Detalhes em `F3.md`. |
 
 ### Como ligar no app (para a UI)
 
@@ -102,11 +103,11 @@ Os nomes são os mesmos do harness atual. Todas têm schema estrito (`additional
 | F0 base de testes | **Implementada.** Fixtures de ferramentas (F1); provedor falso roteirizado, injetor de falhas nos 6 pontos e roteiros determinísticos (F2). | PR #4 + PR da F2 |
 | F1 contrato e política | **Implementada e testada na JVM.** Ainda não ligada à UI nem validada em aparelho. | ver `F1.md` |
 | F2 eventos SQLite e retomada | **Implementada e testada na JVM** (SQLite real via JDBC). Adaptador Android documentado, não validado em aparelho. | ver `F2.md` |
-| F3 estados finais, evidência e custo | Pendente | — |
+| F3 estados finais, evidência e custo | **Implementada e testada na JVM.** Aparelho pendente. | ver `F3.md` |
 | F4 contexto, memória e skills | Pendente | — |
 | F5 subagentes paralelos | Pendente | — |
 | F6 hooks e `patch` com hooks | Pendente (o `patch` atômico básico já está na F1) | — |
 | F7 MCP por HTTP | Pendente | — |
 | F8 workers com escrita | Pendente | — |
 
-**A fusão não está completa.** F0, F1 e F2 estão entregues na JVM; F3 a F8 estão pendentes, e nada foi validado em aparelho.
+**A fusão não está completa.** F0 a F3 (todas as fases P0) estão entregues na JVM; F4 a F8 estão pendentes, e nada foi validado em aparelho.

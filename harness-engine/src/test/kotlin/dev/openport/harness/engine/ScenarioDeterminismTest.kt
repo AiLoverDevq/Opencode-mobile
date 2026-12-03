@@ -40,7 +40,7 @@ class ScenarioDeterminismTest {
         )
         var runs = 0
         JdbcSqlDriver(File(base, "h.db").absolutePath).use { d ->
-            val kernel = RunKernel(EventStore(d, clock = { 0L }), "s", host, ScriptedModel.of(*script.toTypedArray()), "sys", newRunId = { "run-${runs++}" })
+            val kernel = RunKernel(EventStore(d, clock = { 0L }), "s", host, ScriptedModel.of(*script.toTypedArray()), "sys", limits = KernelLimits(verificationNudges = 0), newRunId = { "run-${runs++}" })
             val outcome = kernel.run("cenário $index")
             val files = root.walkTopDown().filter { it.isFile }.sortedBy { it.path }.joinToString("\n") { it.relativeTo(root).path + "=" + Workspace.sha256(it.readBytes()) }
             return outcome.state.wire + "\n" + kernel.history().joinToString("\n") { Json.write(it.toJson()) } + "\n" + files

@@ -99,6 +99,16 @@ public sealed interface EngineEvent {
     public data class ApprovalTimedOut(val callId: String) : EngineEvent
     public data class ToolFinished(val result: ToolResult) : EngineEvent
     public data class Status(val text: String) : EngineEvent
+    /** Fim de uma execução com estado tipado, texto distinto por estado, uso e relatório. */
+    public data class RunFinished(
+        val runId: String,
+        val state: String,
+        val label: String,
+        val reason: String?,
+        val runUsage: Usage,
+        val sessionUsage: Usage,
+        val report: String,
+    ) : EngineEvent
 }
 
 public fun interface EngineEventSink {

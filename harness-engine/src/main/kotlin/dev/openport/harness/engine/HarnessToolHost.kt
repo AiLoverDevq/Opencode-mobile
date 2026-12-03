@@ -43,6 +43,9 @@ public class HarnessToolHost(
     /** Hash atual de um arquivo do workspace (ou "absent"); usado ao reconciliar efeitos sem recibo. */
     public fun currentHash(path: String): String = workspace.hash(path)
 
+    /** Caminho relativo normalizado (o mesmo usado pela política). */
+    public fun workspaceKey(path: String): String = workspace.key(path)
+
     public var mode: PermissionMode
         get() = policy.mode
         set(value) { policy.mode = value }
