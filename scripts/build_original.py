@@ -12,6 +12,7 @@ import struct
 import subprocess
 import urllib.request
 import zipfile
+from relocate_addon import relocated_apk
 
 ROOT = Path(__file__).resolve().parents[1]
 APK_HASH = 'b81d8f81ca3f51c11aed4920f70adee32c84900e660c28bc6113ca819e73e17f'
@@ -66,6 +67,7 @@ def main():
         urllib.request.urlretrieve('https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar', tool)
     if digest(tool.read_bytes()) != TOOL_HASH:
         raise RuntimeError('apktool SHA256 differs')
+    addon = relocated_apk(addon, tool, BUILD)
     decoded = BUILD / 'decoded'
     run('java', '-jar', tool, 'd', '-f', original, '-o', decoded)
     smali = decoded / 'smali'
@@ -108,6 +110,12 @@ def main():
                 out.writestr(info, host.read(name))
         for name in preserved:
             out.writestr(source.getinfo(name), source.read(name))
+        # New Compose owns an isolated JNI copy; preserve original library verbatim.
+        from relocate_addon import rewrite
+        for name in extra.namelist():
+            if name.startswith('lib/') and name.endswith('/libandroidx.graphics.path.so'):
+                native = extra.read(name).replace(b'androidx', b'openport')
+                out.writestr(name.replace('libandroidx.', 'libopenport.'), native)
         for index, name in enumerate(dex_names, 2):
             out.writestr(f'classes{index}.dex', extra.read(name), compress_type=zipfile.ZIP_DEFLATED)
         for name in ['assets/prompts/harness.txt', 'assets/licenses/Apache-2.0.txt']:

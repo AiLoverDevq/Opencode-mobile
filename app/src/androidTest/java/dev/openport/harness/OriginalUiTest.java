@@ -67,6 +67,29 @@ public final class OriginalUiTest {
     return node;
   }
 
+  private void awaitText(String text) throws Exception {
+    java.util.concurrent.CompletableFuture<Boolean> answer = new java.util.concurrent.CompletableFuture<>();
+    Runnable inspect = () -> {
+      AccessibilityNodeInfo current = automation.getRootInActiveWindow();
+      if (current != null && allText(current).contains(text)) answer.complete(true);
+    };
+    automation.setOnAccessibilityEventListener(event -> inspect.run());
+    try { inspect.run(); assertTrue(answer.get(30, java.util.concurrent.TimeUnit.SECONDS)); }
+    finally { automation.setOnAccessibilityEventListener(null); }
+  }
+
+  private AccessibilityNodeInfo editable(AccessibilityNodeInfo node) {
+    if (node.getActionList().contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_TEXT)) return node;
+    for (int i = 0; i < node.getChildCount(); i++) {
+      AccessibilityNodeInfo child = node.getChild(i);
+      if (child != null) {
+        AccessibilityNodeInfo result = editable(child);
+        if (result != null) return result;
+      }
+    }
+    return null;
+  }
+
   private void tap(String label) throws Exception {
     AccessibilityNodeInfo node = require(label);
     while (!node.isClickable() && node.getParent() != null) node = node.getParent();
@@ -107,37 +130,47 @@ public final class OriginalUiTest {
     Intent launch = new Intent().setClassName("dev.openport.mobile", "dev.openport.mobile.MainActivity")
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
     context.startActivity(launch);
-    snapshot("home", "O que vamos\nconstruir hoje?");
+    snapshot("original-chat", "O que vamos\nconstruir hoje?");
     tap("Abrir menu");
     snapshot("drawer", "Terminal e ferramentas");
+    tap("Terminal e ferramentas");
+    snapshot("open-terminal", "Android shell · console sem PTY");
+    // Starting an idle shell need not produce a UI event, so do not demand one here.
+    AccessibilityNodeInfo start = require("Iniciar");
+    assertTrue(start.performAction(AccessibilityNodeInfo.ACTION_CLICK));
+    require("$ comando ou entrada do programa");
+    AccessibilityNodeInfo input = editable(root());
+    assertNotNull("Compose editable semantics", input);
+    Bundle value = new Bundle();
+    value.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "echo ORIGINAL_HOST_OK");
+    assertTrue(input.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, value));
+    tap("Enviar ↵");
+    awaitText("\nORIGINAL_HOST_OK\n");
+    snapshot("run-command", "Interromper");
+    tap("Interromper");
+    tap("Conexão");
+    snapshot("configuration", "Chave somente neste dispositivo");
+    tap("Chat");
+    require("Assistente");
+    tap("Arquivos");
+    require("Salvar arquivo");
+    tap("Plano");
+    require("Plano do agente");
+    tap("Terminal");
+    instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);
+    snapshot("back", "O que vamos\nconstruir hoje?");
+    tap("Abrir menu");
     tap("Provedores");
-    snapshot("providers", "+  Adicionar provedor");
+    snapshot("original-config", "+  Adicionar provedor");
     tap("Abrir menu");
     tap("Ambiente Linux");
     snapshot("linux", "Alpine Linux");
     tap("Abrir menu");
     tap("Projetos");
     snapshot("files", "README.md");
-    tap("Abrir menu");
-    tap("Terminal e ferramentas");
-    require("Chat");
-    tap("Terminal");
-    // Starting an idle shell need not produce a UI event, so do not demand one here.
-    AccessibilityNodeInfo start = require("Iniciar");
-    assertTrue(start.performAction(AccessibilityNodeInfo.ACTION_CLICK));
-    AccessibilityNodeInfo input = require("$ comando ou entrada do programa");
-    Bundle value = new Bundle();
-    value.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "echo ORIGINAL_HOST_OK");
-    assertTrue(input.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, value));
-    tap("Enviar ↵");
-    assertTrue("Actual Android shell stdout, not just echoed input", allText(root()).contains("\nORIGINAL_HOST_OK\n"));
-    snapshot("terminal", "Interromper");
-    tap("Interromper");
-    instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);
-    require("README.md");
     File folder = new File(context.getExternalFilesDir(null), "original-ui-proof");
     try (Writer proof = new FileWriter(new File(folder, "smoke-result.txt"))) {
-      proof.write("PASS: original home/drawer/providers/Linux/files; added drawer entry; real Android shell stdout; Back returns to original UI\n");
+      proof.write("PASS: original chat/config/Linux/files; Compose terminal entry/real shell stdout/config/chat/editor/plan; Back returns to original UI\n");
       proof.write("Android SDK=" + android.os.Build.VERSION.SDK_INT + " ABI=" + android.os.Build.SUPPORTED_ABIS[0] + "\n");
     }
   }
