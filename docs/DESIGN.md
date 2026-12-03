@@ -1,3 +1,11 @@
+# Estado atual: UI original executada, sem redesign
+
+A referência visual é exclusivamente o APK0.8.0, executado como host. Ver
+[ORIGINAL_UI.md](ORIGINAL_UI.md). O tratamento abaixo permanece apenas na tela
+avançada aditiva do PR #2; não é a UI inicial nem substitui telas originais.
+
+## Histórico do módulo #2
+
 # Interface do workbench
 
 Referência solicitada: Claude Code. Consultadas as páginas oficiais `interactive-mode`,
