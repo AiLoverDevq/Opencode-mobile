@@ -158,6 +158,11 @@ public data class ToolHostConfig(
     val shellTimeoutMs: Long = 90_000,
     /** Máximo de caracteres que o modelo recebe por resultado; o resto vai para spill com `ref`. */
     val maxModelOutputChars: Int = 32_000,
+    /**
+     * Quando `true`, leitura e plano também pedem aprovação (exceto em modo plano, que só lê).
+     * Usado por chamadores remotos, como a ponte ChatGPT web: nenhuma chamada vinda de fora roda sem o "sim".
+     */
+    val confirmReads: Boolean = false,
 ) {
     public companion object {
         /** Restrito por padrão: shell, rede e delegação só quando a UI ligar explicitamente. */

@@ -42,6 +42,9 @@ class WorkbenchActivity : ComponentActivity() {
     override fun getAssets(): android.content.res.AssetManager = applicationContext.assets
     private lateinit var workspace: Workspace
     private lateinit var runtime: LocalRuntime
+    private lateinit var bridge: ChatGptBridgeController
+    /** Um pedido de aprovação por vez, venha do agente local ou do ChatGPT web. */
+    private val approvalLock = java.util.concurrent.locks.ReentrantLock(true)
     private val preferences by lazy { getSharedPreferences("harness-connection", MODE_PRIVATE) }
     private val executor = Executors.newSingleThreadExecutor()
     private val terminal = TerminalSession()
@@ -75,6 +78,11 @@ class WorkbenchActivity : ComponentActivity() {
                 File(filesDir, "initialized").writeBytes(byteArrayOf())
             }
             runtime = LocalRuntime(this, workspace)
+            bridge = ChatGptBridgeController(
+                this, workspace.root, engineState, ApprovalGateway(::approvalGateway),
+                ShellRunner { command, _, timeoutMs, cancel -> AndroidShell.run(runtime.command(command, alpineMode), timeoutMs, cancel) },
+                denyPendingApproval = { approval?.takeIf { it.request.title.startsWith("ChatGPT web") }?.answer?.complete(ApprovalDecision.DENY); approval = approval?.takeUnless { it.answer.isDone } },
+            )
             planFile = PlanMigration.migrate(File(filesDir, "todo.json"), engineState)
             system = listOf("prompts/android.txt", "prompts/harness.txt").joinToString("\n") { name ->
                 assets.open(name).use { Provider.readBounded(it, 32768) }
@@ -110,6 +118,10 @@ class WorkbenchActivity : ComponentActivity() {
     )
 
     private fun approvalGateway(request: ApprovalRequest): ApprovalDecision {
+        if (!approvalLock.tryLock(120, TimeUnit.SECONDS)) return ApprovalDecision.DENY
+        try { return askUser(request) } finally { approvalLock.unlock() }
+    }
+    private fun askUser(request: ApprovalRequest): ApprovalDecision {
         val future = CompletableFuture<ApprovalDecision>()
         ui {
             if (isFinishing) future.complete(ApprovalDecision.DENY)
@@ -192,7 +204,7 @@ class WorkbenchActivity : ComponentActivity() {
             }
             HorizontalDivider(color = OriginalColors.line)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                listOf("Terminal", "Chat", "Arquivos", "Plano").forEach { name ->
+                listOf("Terminal", "Chat", "Arquivos", "Plano", "ChatGPT").forEach { name ->
                     TextButton(onClick = { page = name }, colors = ButtonDefaults.textButtonColors(contentColor = if (page == name) OriginalColors.accent else OriginalColors.muted)) {
                         if (name == "Terminal") { OriginalIcon(OriginalGlyph.CODE, if (page == name) OriginalColors.accent else OriginalColors.muted); Spacer(Modifier.width(6.dp)) }
                         Text(name)
@@ -210,6 +222,7 @@ class WorkbenchActivity : ComponentActivity() {
                     "Chat" -> ChatScreen()
                     "Arquivos" -> FileScreen()
                     "Plano" -> PlanScreen()
+                    "ChatGPT" -> ChatGptScreen(bridge, ::toast)
                     else -> ConnectionScreen()
                 }
             }
@@ -423,6 +436,7 @@ class WorkbenchActivity : ComponentActivity() {
         }
     }
     override fun onDestroy() {
+        if (::bridge.isInitialized) bridge.revoke("Tela fechada")
         cancel()
         approval?.answer?.complete(ApprovalDecision.DENY)
         terminal.close()

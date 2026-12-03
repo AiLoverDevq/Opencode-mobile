@@ -27,6 +27,7 @@ public class PolicyEngine(
     private val approvals: ApprovalGateway,
     private val events: EngineEventSink,
     private val approvalTimeoutMs: Long,
+    private val confirmReads: Boolean = false,
 ) {
     private val sessionGrants = ConcurrentHashMap.newKeySet<String>()
     private val deniedHashes = ConcurrentHashMap.newKeySet<String>()
@@ -47,10 +48,15 @@ public class PolicyEngine(
             }
         }
         // 2. Modo.
-        if (effect == EffectClass.READ || effect == EffectClass.PLAN_STATE) return PolicyOutcome.Allow("leitura")
-        if (mode == PermissionMode.PLAN) return PolicyOutcome.Deny("plan_mode", "Modo plano: nenhum efeito de ${effect.wire} é executado.")
-        if (effect == EffectClass.DELEGATION) return PolicyOutcome.Allow("delegacao_somente_leitura")
-        if (mode == PermissionMode.ACCEPT_EDITS && effect == EffectClass.WORKSPACE_WRITE) return PolicyOutcome.Allow("modo_aceitar_edicoes")
+        val readOnly = effect == EffectClass.READ || effect == EffectClass.PLAN_STATE
+        if (readOnly && !confirmReads) return PolicyOutcome.Allow("leitura")
+        if (!readOnly) {
+            if (mode == PermissionMode.PLAN) return PolicyOutcome.Deny("plan_mode", "Modo plano: nenhum efeito de ${effect.wire} é executado.")
+            if (effect == EffectClass.DELEGATION && !confirmReads) return PolicyOutcome.Allow("delegacao_somente_leitura")
+            if (mode == PermissionMode.ACCEPT_EDITS && effect == EffectClass.WORKSPACE_WRITE && !confirmReads) {
+                return PolicyOutcome.Allow("modo_aceitar_edicoes")
+            }
+        }
         // 3. Aprovação de sessão para exatamente estes argumentos.
         if (argsHash in sessionGrants) return PolicyOutcome.Allow("aprovado_nesta_sessao")
         // 4. Pergunta ao usuário (falha fechada).
