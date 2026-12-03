@@ -4,3 +4,5 @@ rootProject.name = 'OpenCode-Mobile'
 include ':app'
 
 include ':original-api'
+
+include ':harness-engine'
